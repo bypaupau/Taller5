@@ -60,7 +60,7 @@ es_balanceado(Personaje):-
 fusionar_equipos(P1,P2, EquipoFusionado):-
     inventario(P1, L1),
     inventario(P2, L2),
-    append(L1,L2, EquipoFusionado),
+    append(L1,L2, EquipoFusionado).
 
 % Base de conjugacion (Adaptacion directa de conjugar_verbo/5 en 2.3)
 
@@ -86,11 +86,12 @@ conjugar_accion(Verbo, Tiempo, Persona, Numero, Conjugacion):-
     (Verbo = "ser" ->
         ser(Tiempo, Persona, Numero, R),
         Conjugacion = R
-        ; Conjugacion = Verbo). %Si no es "ser", devuelve el infinito
+        ; Conjugacion = Verbo). % Si no es "ser", devuelve el infinito
 
 % 4. Generacion de reporte narrativo
 generar_reporte(Personaje, MisionID, Mensaje):-
     puede_aceptar(Personaje, MisionID),
     mision(MisionID, Nombre, _, XP),
-    conjugar_accion("ser", presente, tercera, singular, FormaVerbal).
-    atomic_list_fonfar([Personaje, Forma Verbal, "capaz de completar", Nombre, "por", XP, "XP"], '', Mensaje).
+    conjugar_accion("ser", presente, tercera, singular, FormaVerbal), % <--- Cambiado a coma
+    atomic_list_concat([Personaje, FormaVerbal, "capaz de completar", Nombre, "por", XP, "XP"], ' ', Mensaje). 
+    
