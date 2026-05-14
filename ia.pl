@@ -38,3 +38,59 @@ xp_acumulada(N, Total):-
 tiene_requerido(Personaje, Objeto):-
     inventario(Personaje, Lista),
     member(Objeto, Lista). % funcion built in (2,3)
+
+% Reglas de unificacion y comparacion
+
+% 1. Detectar personakes del mismo nivel exacto (vs unificacion)
+
+mismo_nivel(P1,P2):-
+    personaje(P1, N, _),
+    personaje(P2, N, _),
+    P1 \== P2.
+
+% 2. Validar balance aritmetico estrico
+es_balanceado(Personaje):-
+    personaje(Personaje, _, Vida),
+    Vida =:= 100.
+
+% Procesamiento de listas y nlp
+
+% 1. Fusionar inventarios de dos personajes usando append/3 (2,3)
+
+fusionar_equipos(P1,P2, EquipoFusionado):-
+    inventario(P1, L1),
+    inventario(P2, L2),
+    append(L1,L2, EquipoFusionado),
+
+% Base de conjugacion (Adaptacion directa de conjugar_verbo/5 en 2.3)
+
+tiempo(presente).
+tiempo(pasado).
+tiempo(futuro).
+persona(primera). 
+persona(segunda).
+persona(tercera).
+numero(singular).
+numero(plural).
+
+ser(presente, tercera, singular, "es").
+ser(pasado, tercera, singular, "fue").
+ser(futuro, tercera, singular, "será").
+ser(presente, primera, singular, "soy").
+ser(presente, primera, plural, "somos").
+
+%3. Regla de inferencia con estructura condicional (2.3)
+
+conjugar_accion(Verbo, Tiempo, Persona, Numero, Conjugacion):-
+    tiempo(Tiempo), persona(Persona), numero(Numero),
+    (Verbo = "ser" ->
+        ser(Tiempo, Persona, Numero, R),
+        Conjugacion = R
+        ; Conjugacion = Verbo). %Si no es "ser", devuelve el infinito
+
+% 4. Generacion de reporte narrativo
+generar_reporte(Personaje, MisionID, Mensaje):-
+    puede_aceptar(Personaje, MisionID),
+    mision(MisionID, Nombre, _, XP),
+    conjugar_accion("ser", presente, tercera, singular, FormaVerbal).
+    atomic_list_fonfar([Personaje, Forma Verbal, "capaz de completar", Nombre, "por", XP, "XP"], '', Mensaje).
