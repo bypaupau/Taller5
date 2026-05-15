@@ -78,6 +78,7 @@ ser(pasado, tercera, singular, "fue").
 ser(futuro, tercera, singular, "será").
 ser(presente, primera, singular, "soy").
 ser(presente, primera, plural, "somos").
+ser(presente, tercera, plural, "son").
 
 %3. Regla de inferencia con estructura condicional (2.3)
 
@@ -88,10 +89,34 @@ conjugar_accion(Verbo, Tiempo, Persona, Numero, Conjugacion):-
         Conjugacion = R
         ; Conjugacion = Verbo). % Si no es "ser", devuelve el infinito
 
-% 4. Generacion de reporte narrativo
-generar_reporte(Personaje, MisionID, Mensaje):-
+% Caso base: Si la lista está vacía, termina exitosamente.
+todos_pueden_aceptar([], _).
+
+% Paso recursivo: Valida el primer elemento (Cabeza) y llama a la regla con el Resto.
+todos_pueden_aceptar([Personaje | Resto], MisionID) :-
     puede_aceptar(Personaje, MisionID),
-    mision(MisionID, Nombre, _, XP),
-    conjugar_accion("ser", presente, tercera, singular, FormaVerbal), % <--- Cambiado a coma
-    atomic_list_concat([Personaje, FormaVerbal, "capaz de completar", Nombre, "por", XP, "XP"], ' ', Mensaje). 
-    
+    todos_pueden_aceptar(Resto, MisionID).
+
+% 4. Generacion de reporte narrativo
+% Caso a: Un solo personaje (Singular)
+generar_reporte(Personaje, MisionID, Mensaje) :-
+    personaje(Personaje, _, _), % 
+    puede_aceptar(Personaje, MisionID),
+    mision(MisionID, Nombre, Dificultad, XP_Base),
+    xp_acumulada(Dificultad, XP_Total), % Obtiene la XP acumulada
+    conjugar_accion("ser", presente, tercera, singular, FormaVerbal),
+    atomic_list_concat([Personaje, FormaVerbal, "capaz de completar", Nombre, "por", XP_Base, "XP (", XP_Total, "XP acumulada)"], ' ', Mensaje).
+
+% Caso B: Varios personajes (Plural) 
+
+generar_reporte([P1, P2 | Resto], MisionID, Mensaje) :-
+    Lista = [P1, P2 | Resto],
+    todos_pueden_aceptar(Lista, MisionID), % Llamamos a la regla recursiva
+    mision(MisionID, Nombre, Dificultad, XP_Base),
+    xp_acumulada(Dificultad, XP_Total), % Obtenemos la XP acumulada
+    conjugar_accion("ser", presente, tercera, plural, FormaVerbal), % Usamos el plural
+    atomic_list_concat(Lista, ' y ', NombresUnidos), % Une los nombres
+    atomic_list_concat([NombresUnidos, FormaVerbal, "capaces de completar", Nombre, "por", XP_Base, "XP (", XP_Total, "XP acumulada)"], ' ', Mensaje).
+
+
+
